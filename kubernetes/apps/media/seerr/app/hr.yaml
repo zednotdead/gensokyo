@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/seerr-team/seerr
-              tag: develop@sha256:1fecffd0e384426ed3d9c393e87220770584a2ac06cbdd0dcbf6ea0f86118b8a
+              tag: develop@sha256:dc5f92d748e8d28ff64bcd8bcfe516a2a1b2f66637343b683f1021ab708a3ed1
             env:
               TZ: ${TIMEZONE}
               LOG_LEVEL: "info"
