@@ -5,9 +5,12 @@ metadata:
   name: postgres
   namespace: database
 spec:
+  cluster:
+    name: postgres16
   # daily, 4am UCT
   schedule: "0 0 4 * * *"
   immediate: true
   backupOwnerReference: self
-  cluster:
-    name: postgres16
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

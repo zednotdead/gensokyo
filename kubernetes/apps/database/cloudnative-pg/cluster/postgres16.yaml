@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://github.com/datreeio/CRDs-catalog/raw/refs/heads/main/postgresql.cnpg.io/cluster_v1.json
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -42,36 +43,22 @@ spec:
     podMonitorMetricRelabelings:
       - { sourceLabels: ["cluster"], targetLabel: cnpg_cluster, action: replace }
       - { regex: cluster, action: labeldrop }
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pg-rustfs
+        serverName: postgres-v6
   backup:
-    retentionPolicy: 30d
     target: prefer-standby
-    barmanObjectStore:
-      wal:
-        compression: bzip2
-        maxParallel: 4
-      destinationPath: s3://cnpg/
-      endpointURL: &s3addr http://rustfs.default.svc:9000
-      serverName: postgres-v5
-      s3Credentials: &s3
-        accessKeyId:
-          name: *secret
-          key: aws-access-key-id
-        secretAccessKey:
-          name: *secret
-          key: aws-secret-access-key
-
   bootstrap:
     recovery:
       source: source
-
   externalClusters:
     # Represents the backups stored in minio which can be restored from.
     - name: source
-      barmanObjectStore:
-        wal:
-          compression: bzip2
-          maxParallel: 4
-        destinationPath: s3://cnpg/
-        endpointURL: *s3addr
-        serverName: postgres-v4
-        s3Credentials: *s3
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: pg-rustfs
+          serverName: postgres-v5
