@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://github.com/datreeio/CRDs-catalog/raw/refs/heads/main/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: pg-rustfs
+spec:
+  retentionPolicy: 30d
+  configuration:
+    endpointURL: http://rustfs.default.svc:9000
+    destinationPath: s3://cnpg/
+    s3Credentials:
+      accessKeyId:
+        name: &secret cloudnative-pg-secret
+        key: aws-access-key-id
+      secretAccessKey:
+        name: *secret
+        key: aws-secret-access-key
+    wal:
+      compression: bzip2
+      maxParallel: 4

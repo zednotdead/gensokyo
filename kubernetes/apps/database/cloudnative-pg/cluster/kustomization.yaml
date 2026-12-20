@@ -7,3 +7,4 @@ resources:
   - ./backup.yaml
   - ./service.yaml
   - ./pooler.yaml
+  - ./objectstore.yaml
