@@ -142,7 +142,7 @@ spec:
     externalDatabase:
       enabled: true
       type: postgresql
-      host: postgres-lb.database.svc.cluster.local.
+      host: postgres-pgbouncer.database.svc.cluster.local.
       database: nextcloud
       existingSecret:
         enabled: true
