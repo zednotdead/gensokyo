@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://github.com/datreeio/CRDs-catalog/raw/refs/heads/main/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres19
+  annotations:
+    kyverno.io/ignore: "true"
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie
+  instances: 1
+  primaryUpdateStrategy: unsupervised
+  storage:
+    size: 15Gi
+    storageClass: ceph-block
+  superuserSecret:
+    name: &secret cloudnative-pg-secret
+  enableSuperuserAccess: true
+  postgresql:
+    shared_preload_libraries:
+      - vchord
+      - pgaudit
+    extensions:
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
+    # synchronous:
+    #   method: any
+    #   number: 1
+    parameters:
+      max_connections: "800"
+      shared_buffers: 256MB
+      "pgaudit.log": "all, -misc"
+      "pgaudit.log_catalog": "off"
+      "pgaudit.log_parameter": "on"
+      "pgaudit.log_relation": "on"
+      max_locks_per_transaction: "256"
+  nodeMaintenanceWindow:
+    inProgress: false
+    reusePVC: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+  monitoring:
+    enablePodMonitor: true
+    # Ref: https://github.com/cloudnative-pg/cloudnative-pg/issues/2501
+    podMonitorMetricRelabelings:
+      - { sourceLabels: ["cluster"], targetLabel: cnpg_cluster, action: replace }
+      - { regex: cluster, action: labeldrop }
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pg-rustfs
+        serverName: postgres19-v1
+  backup:
+    target: prefer-standby
+  bootstrap:
+    initdb:
+      import:
+        type: monolith
+        databases:
+          - "*"
+        roles:
+          - "*"
+        source:
+          externalCluster: postgres17
+    # recovery:
+    #   source: source
+  externalClusters:
+    - name: postgres17
+      connectionParameters:
+        host: postgres-rw.database.svc
+        user: postgres
+        dbname: postgres
+      password:
+        name: *secret
+        key: password
+    # Represents the backups stored in minio which can be restored from.
+    # - name: source
+    #   plugin:
+    #     name: barman-cloud.cloudnative-pg.io
+    #     parameters:
+    #       barmanObjectName: pg-rustfs
+    #       serverName: postgres19-v1
