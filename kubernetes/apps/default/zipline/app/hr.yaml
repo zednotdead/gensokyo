@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/diced/zipline
-              tag: 4.6.4@sha256:3e3a57520e0bdf614b74676c4fe0f14c430215b6f659133ce108edc54a167a8c
+              tag: 4.8.5@sha256:e2628430fa0af22771d87697e6c0801400b573756590b33e59f851e239e3adb5
             env:
               TZ: Europe/Warsaw
               # Core config
