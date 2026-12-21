@@ -6,7 +6,7 @@ metadata:
   namespace: database
 spec:
   cluster:
-    name: postgres16
+    name: postgres
   # daily, 4am UCT
   schedule: "0 0 4 * * *"
   immediate: true

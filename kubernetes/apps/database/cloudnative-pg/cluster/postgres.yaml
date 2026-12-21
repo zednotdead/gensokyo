@@ -3,11 +3,11 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: postgres16
+  name: postgres
   annotations:
     kyverno.io/ignore: "true"
 spec:
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17.11-1.1.1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie
   instances: 2
   primaryUpdateStrategy: unsupervised
   storage:
@@ -18,8 +18,11 @@ spec:
   enableSuperuserAccess: true
   postgresql:
     shared_preload_libraries:
-      - "pgaudit"
-      - "vchord.so"
+      - vchord
+    extensions:
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
     synchronous:
       method: any
       number: 1
@@ -30,6 +33,7 @@ spec:
       "pgaudit.log_catalog": "off"
       "pgaudit.log_parameter": "on"
       "pgaudit.log_relation": "on"
+      max_locks_per_transaction: "256"
   nodeMaintenanceWindow:
     inProgress: false
     reusePVC: true
@@ -48,7 +52,7 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: pg-rustfs
-        serverName: postgres-v6
+        serverName: postgres-v7
   backup:
     target: prefer-standby
   bootstrap:
@@ -61,4 +65,4 @@ spec:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: pg-rustfs
-          serverName: postgres-v5
+          serverName: postgres-v6
