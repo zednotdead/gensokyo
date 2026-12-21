@@ -2,11 +2,11 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: postgres
+  name: postgres19
   namespace: database
 spec:
   cluster:
-    name: postgres
+    name: postgres19
   # daily, 4am UCT
   schedule: "0 0 4 * * *"
   immediate: true

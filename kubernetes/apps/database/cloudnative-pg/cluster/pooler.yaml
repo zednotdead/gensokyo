@@ -5,7 +5,7 @@ metadata:
   namespace: database
 spec:
   cluster:
-    name: postgres
+    name: postgres19
   instances: 2
   type: rw
   pgbouncer:
