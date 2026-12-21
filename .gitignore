@@ -16,7 +16,6 @@ talosconfig
 __pycache__/
 *.py[cod]
 # Misc.
-.claude/
 .private/
 .venv/
 .DS_Store
