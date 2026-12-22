@@ -8,5 +8,5 @@ spec:
   policyRef:
     name: ${APP}
   schedule:
-    cron: "${KOPIUR_CRON:=H * * * *}"
+    cron: "${KOPIUR_CRON:=0 4 * * *}"
     jitter: 15m
